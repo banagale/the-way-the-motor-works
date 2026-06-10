@@ -402,9 +402,9 @@ svg .keynum text {
 .flux-arrow { animation: shimmer 1.8s ease-in-out infinite; }
 @keyframes shimmer { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
 
-/* plates ease in as they enter the page */
-.plate .plate-inner { opacity: 0; transform: translateY(14px); transition: opacity 0.7s ease, transform 0.7s ease; }
-.plate.inview .plate-inner { opacity: 1; transform: none; }
+/* plates ease in as they enter the page (only when JS is present to un-hide them) */
+.js .plate .plate-inner { opacity: 0; transform: translateY(14px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.js .plate.inview .plate-inner { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .plate .plate-inner { opacity: 1; transform: none; transition: none; }
