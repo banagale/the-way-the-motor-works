@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Way the Motor Works — the Axial-Flux Motor, with Mammoths</title>
+<meta name="description" content="An illustrated, interactive explainer of the axial-flux motor in the style of the great paper engineering books: parchment, ink, cross-hatching, and woolly mammoths.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400..800;1,400..800&family=Alegreya+SC:wght@500;700&family=Caveat:wght@400..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     Shared SVG machinery: the hand-drawn wobble filter, hatch patterns,
+     arrowheads, and one (1) reusable woolly mammoth.
+     ════════════════════════════════════════════════════════════════════════ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- Every figure group with class="wob" gets pushed through fractal noise,
+         which is what turns geometric SVG into something ink-and-papery. -->
+    <filter id="wobble" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="3.2"/>
+    </filter>
+    <filter id="wobble-soft" x="-10%" y="-10%" width="120%" height="120%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.02 0.03" numOctaves="2" seed="11" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="1.8"/>
+    </filter>
+
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#44321f" stroke-width="1" opacity="0.5"/>
+    </pattern>
+    <pattern id="hatch-lite" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="#44321f" stroke-width="0.8" opacity="0.28"/>
+    </pattern>
+    <pattern id="crosshatch" width="7" height="7" patternUnits="userSpaceOnUse">
+      <path d="M0 0 L7 7 M7 0 L0 7" stroke="#44321f" stroke-width="0.8" opacity="0.4"/>
+    </pattern>
+    <pattern id="hatch-brick" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <line x1="0" y1="0" x2="0" y2="6" stroke="#94472a" stroke-width="1.2" opacity="0.55"/>
+    </pattern>
+
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0.5 L9.5 5 L0 9.5 L2.5 5 Z" fill="#44321f"/>
+    </marker>
+    <marker id="arr-brick" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0.5 L9.5 5 L0 9.5 L2.5 5 Z" fill="#94472a"/>
+    </marker>
+    <marker id="arr-steel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0.5 L9.5 5 L0 9.5 L2.5 5 Z" fill="#4f6b7a"/>
+    </marker>
+
+    <!-- ── The Mammoth ──────────────────────────────────────────────────────
+         Side view, facing left. Drawn once, employed throughout.
+         viewBox 0 0 230 175, ground at y≈170. -->
+    <g id="mammoth">
+      <g stroke="#44321f" stroke-linecap="round" stroke-linejoin="round">
+        <!-- far legs -->
+        <rect x="84" y="106" width="17" height="60" rx="7" fill="#c2ab82" stroke-width="2"/>
+        <rect x="148" y="106" width="17" height="60" rx="7" fill="#c2ab82" stroke-width="2"/>
+        <!-- body -->
+        <path d="M 42 96 C 40 62 64 30 100 26 C 138 22 168 40 178 66
+                 C 186 88 182 106 172 118 C 158 134 124 138 100 134
+                 C 74 130 50 122 44 108 C 42 103 42 100 42 96 Z"
+              fill="#d9c69c" stroke-width="2.6"/>
+        <!-- near legs -->
+        <rect x="54" y="112" width="20" height="58" rx="8" fill="#d9c69c" stroke-width="2.4"/>
+        <rect x="124" y="112" width="20" height="58" rx="8" fill="#d9c69c" stroke-width="2.4"/>
+        <!-- shaggy belly fringe -->
+        <path d="M 48 114 l 5 13 6 -10 6 13 6 -10 6 13 6 -10 6 13 6 -10 6 13 6 -10 6 12 6 -9 6 11 6 -9 6 10 5 -8 5 9"
+              fill="none" stroke-width="1.6" opacity="0.85"/>
+        <!-- head -->
+        <path d="M 20 70 C 18 48 36 34 56 36 C 74 38 84 52 80 72
+                 C 77 90 64 100 48 98 C 32 96 22 86 20 70 Z"
+              fill="#d9c69c" stroke-width="2.6"/>
+        <!-- ear -->
+        <path d="M 64 44 C 76 38 84 46 78 56 C 74 62 64 60 64 52 Z" fill="#c2ab82" stroke-width="2"/>
+        <!-- far tusk -->
+        <path d="M 50 84 C 36 98 18 98 12 84 C 11 80 15 78 17 81 C 22 90 36 90 46 78 Z"
+              fill="#e4d7b8" stroke-width="1.6" transform="translate(7,-5)"/>
+        <!-- near tusk -->
+        <path d="M 50 88 C 36 104 14 104 6 88 C 5 84 9 81 11 85 C 17 96 33 96 44 82 Z"
+              fill="#f3ead2" stroke-width="1.8"/>
+        <!-- trunk -->
+        <path d="M 34 62 C 20 70 16 86 19 100 C 22 114 14 122 16 134
+                 C 17 143 28 145 30 137 C 32 128 27 122 29 112
+                 C 32 100 37 92 39 82 C 41 73 43 67 34 62 Z"
+              fill="#d9c69c" stroke-width="2.4"/>
+        <!-- trunk wrinkles -->
+        <path d="M 23 92 q 5 2 9 0 M 21 106 q 5 2 9 0 M 19 122 q 4 2 8 0" fill="none" stroke-width="1.2" opacity="0.7"/>
+        <!-- eye + brow -->
+        <circle cx="56" cy="62" r="2.6" fill="#44321f" stroke="none"/>
+        <path d="M 50 55 C 53 53 59 53 62 55" fill="none" stroke-width="1.5"/>
+        <!-- tail -->
+        <path d="M 179 92 C 190 96 193 104 189 114" fill="none" stroke-width="2.2"/>
+        <path d="M 189 114 l 6 8 M 189 114 l 1 10 M 189 114 l -5 9" fill="none" stroke-width="1.5"/>
+        <!-- fur suggestion on the hump -->
+        <path d="M 86 34 q 6 -9 15 -10 M 116 28 q 9 -4 16 0 M 68 46 q 4 -9 13 -12" fill="none" stroke-width="1.4" opacity="0.6"/>
+      </g>
+    </g>
+  </defs>
+</svg>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     FRONT MATTER
+     ════════════════════════════════════════════════════════════════════════ -->
+<header class="bookplate">
+  <div class="over-title">An Illustrated &amp; Interactive Volume</div>
+  <h1>The Way the<br>Motor Works</h1>
+  <p class="being">being a faithful account of the <span class="sc">Axial-Flux Motor</span> — its geometry, anatomy, operation &amp; uncommon virtues — illustrated throughout with woolly mammoths</p>
+  <div class="rule-ornament" aria-hidden="true">
+    <svg width="34" height="26" viewBox="0 0 230 175"><use href="#mammoth"/></svg>
+  </div>
+  <p class="hand-note">after the manner of the great paper engineers, with admiration — drawn fresh in ink-flavoured SVG, no tracing</p>
+  <div class="scroll-hint">SCROLL TO BEGIN THE INSPECTION <span class="arr">↓</span></div>
+</header>
+
+<div class="hero-fig">
+  <svg id="fig-hero" viewBox="0 0 1100 470" role="img" aria-label="Cutaway drawing of an axial-flux motor, pulled slightly apart, inspected by a woolly mammoth.">
+    <g class="wob" filter="url(#wobble)">
+      <g id="hero-motor"></g>
+      <!-- inspector -->
+      <use href="#mammoth" x="0" y="0" transform="translate(845,215) scale(1.05)"/>
+      <path class="leader" d="M 640 66 C 600 84 540 92 482 96"/>
+      <text class="lbl-hand" x="560" y="56">the pancake engine, pulled apart for inspection</text>
+      <text class="lbl-hand" x="892" y="430">the inspector</text>
+      <!-- ground line -->
+      <path d="M 820 400 q 120 8 250 2" fill="none" stroke="#93805f" stroke-width="1.6"/>
+    </g>
+  </svg>
+</div>
+
+<nav class="contents" aria-label="Contents">
+  <h2>Contents</h2>
+  <ol>
+    <li><a href="#plate-1"><span class="toc-no">I</span><span class="toc-title">A Parable of Turning</span><span class="toc-dots"></span></a></li>
+    <li><a href="#plate-2"><span class="toc-no">II</span><span class="toc-title">Of Geometry</span><span class="toc-dots"></span></a></li>
+    <li><a href="#plate-3"><span class="toc-no">III</span><span class="toc-title">Anatomy</span><span class="toc-dots"></span></a></li>
+    <li><a href="#plate-4"><span class="toc-no">IV</span><span class="toc-title">Operation</span><span class="toc-dots"></span></a></li>
+    <li><a href="#plate-5"><span class="toc-no">V</span><span class="toc-title">The Law of the Cube</span><span class="toc-dots"></span></a></li>
+    <li><a href="#plate-6"><span class="toc-no">VI</span><span class="toc-title">On the Skewing of Teeth</span><span class="toc-dots"></span></a></li>
+    <li><a href="#plate-7"><span class="toc-no">VII</span><span class="toc-title">Of Stacking Pancakes</span><span class="toc-dots"></span></a></li>
+    <li><a href="#plate-8"><span class="toc-no">VIII</span><span class="toc-title">In the Wild</span><span class="toc-dots"></span></a></li>
+  </ol>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PLATE I — A PARABLE OF TURNING
+     ════════════════════════════════════════════════════════════════════════ -->
+<section class="plate" id="plate-1">
+  <div class="plate-inner">
+    <header class="plate-head">
+      <div class="plate-no">PLATE I</div>
+      <h2>A Parable of Turning</h2>
+      <p class="dek">From the notebook of the mammoth-keeper, wherein the entire secret of the motor is given away early.</p>
+    </header>
+    <div class="plate-body">
+      <figure class="fig">
+        <svg id="fig-mill" viewBox="0 0 980 470" role="img" aria-label="Two millstones seen from above. The same mammoth pushes a short bar on one and a long bar on the other; the longer bar turns the stone with more force.">
+          <g class="wob" filter="url(#wobble)">
+            <!-- ── left mill: short arm ── -->
+            <g>
+              <circle cx="235" cy="265" r="98" fill="#cfc3a4" stroke="#44321f" stroke-width="2.6"/>
+              <circle cx="235" cy="265" r="88" fill="none" stroke="#44321f" stroke-width="1.2" opacity="0.6"/>
+              <circle cx="235" cy="265" r="98" fill="url(#hatch-lite)" stroke="none"/>
+              <circle cx="235" cy="265" r="13" fill="#a89572" stroke="#44321f" stroke-width="2"/>
+              <!-- short push bar -->
+              <line x1="235" y1="265" x2="362" y2="231" stroke="#8a6f43" stroke-width="9" stroke-linecap="round"/>
+              <line x1="235" y1="265" x2="362" y2="231" stroke="#44321f" stroke-width="1.4" opacity="0.5"/>
+              <!-- radius annotation -->
+              <path d="M 235 265 L 322 242" stroke="#94472a" stroke-width="1.4" marker-end="url(#arr-brick)" fill="none"/>
+              <text class="lbl" x="262" y="240" fill="#94472a">arm r</text>
+              <!-- rotation arrow -->
+              <path d="M 168 180 A 110 110 0 0 0 135 280" fill="none" stroke="#44321f" stroke-width="2" marker-end="url(#arr)"/>
+              <!-- the walking circle -->
+              <circle cx="235" cy="265" r="146" fill="none" stroke="#93805f" stroke-width="1.3" stroke-dasharray="2 8"/>
+              <!-- the beast -->
+              <use href="#mammoth" transform="translate(345,128) scale(0.52)"/>
+              <text class="lbl" x="235" y="412" text-anchor="middle">FIG. 1a — a short arm: the stone resists</text>
+            </g>
+            <!-- ── right mill: long arm ── -->
+            <g>
+              <circle cx="700" cy="265" r="98" fill="#cfc3a4" stroke="#44321f" stroke-width="2.6"/>
+              <circle cx="700" cy="265" r="88" fill="none" stroke="#44321f" stroke-width="1.2" opacity="0.6"/>
+              <circle cx="700" cy="265" r="98" fill="url(#hatch-lite)" stroke="none"/>
+              <circle cx="700" cy="265" r="13" fill="#a89572" stroke="#44321f" stroke-width="2"/>
+              <!-- long push bar, reaching well past the rim -->
+              <line x1="700" y1="265" x2="898" y2="212" stroke="#8a6f43" stroke-width="9" stroke-linecap="round"/>
+              <line x1="700" y1="265" x2="898" y2="212" stroke="#44321f" stroke-width="1.4" opacity="0.5"/>
+              <path d="M 700 265 L 858 222" stroke="#94472a" stroke-width="1.4" marker-end="url(#arr-brick)" fill="none"/>
+              <text class="lbl" x="762" y="228" fill="#94472a">arm 2r</text>
+              <path d="M 633 180 A 110 110 0 0 0 600 280" fill="none" stroke="#44321f" stroke-width="3" marker-end="url(#arr)"/>
+              <path d="M 612 162 A 130 130 0 0 0 572 282" fill="none" stroke="#44321f" stroke-width="1.6" marker-end="url(#arr)" opacity="0.55"/>
+              <circle cx="700" cy="265" r="200" fill="none" stroke="#93805f" stroke-width="1.3" stroke-dasharray="2 8"/>
+              <use href="#mammoth" transform="translate(852,104) scale(0.52)"/>
+              <text class="lbl" x="700" y="412" text-anchor="middle">FIG. 1b — the same push on a longer arm: it turns with authority</text>
+            </g>
+            <!-- the moral, in a drawn box -->
+            <g>
+              <rect x="318" y="430" width="344" height="34" fill="#f6efdd" stroke="#44321f" stroke-width="1.5"/>
+              <text class="lbl-sc" x="490" y="452" text-anchor="middle">TURNING FORCE  =  PUSH  ×  LENGTH OF ARM</text>
+            </g>
+          </g>
+        </svg>
+        <figcaption><span class="figno">FIG. 1</span>One mammoth-power, applied at two radii. Remember the long arm: the whole motor is built around it.</figcaption>
+      </figure>
+      <div class="prose">
+        <p class="dropcap">Long before anyone wound a coil of copper, the keeper of mammoths knew the secret of turning things. Set your beast close to the millstone's centre and it strains all afternoon. Set the same beast at the end of a long bar — let it walk the wide circle — and the stone grinds as if possessed.</p>
+        <p>Nothing about the mammoth has changed. What changed is <em>where the push is applied</em>. A push far from the axle is worth more turning than the same push close in. Engineers call this turning force <strong>torque</strong>, and they will pay nearly any price to apply their forces at a generous radius.</p>
+        <p>The axial-flux motor, which occupies the remainder of this volume, is best understood as a machine that takes this old advice literally: it moves all of its pushing out to the rim, and grows wider rather than longer.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PLATE II — OF GEOMETRY
+     ════════════════════════════════════════════════════════════════════════ -->
+<section class="plate" id="plate-2">
+  <div class="plate-inner">
+    <header class="plate-head">
+      <div class="plate-no">PLATE II</div>
+      <h2>Of Geometry, and the Two Ways Flux May Flow</h2>
+      <p class="dek">In which the familiar cylinder is turned ninety degrees and flattened into a pancake.</p>
+    </header>
+    <div class="plate-body">
+      <figure class="fig">
+        <svg id="fig-geometry" viewBox="0 0 980 540" role="img" aria-label="Left: cross-section of a radial-flux motor, with flux arrows pointing outward like spokes. Right: side view of an axial-flux motor, with flux arrows running parallel to the axle.">
+          <g class="wob" filter="url(#wobble)">
+            <!-- ── RADIAL, in cross-section ── -->
+            <g>
+              <text class="lbl-sc" x="250" y="40" text-anchor="middle" font-size="16">THE OLD WAY — RADIAL FLUX</text>
+              <!-- stator annulus -->
+              <circle cx="250" cy="270" r="196" fill="#aeb7ad" stroke="#44321f" stroke-width="2.6"/>
+              <circle cx="250" cy="270" r="196" fill="url(#hatch-lite)" stroke="none"/>
+              <circle cx="250" cy="270" r="150" fill="#e9dec4" stroke="#44321f" stroke-width="2.2"/>
+              <!-- rotor -->
+              <circle cx="250" cy="270" r="120" fill="#cfc3a4" stroke="#44321f" stroke-width="2.4"/>
+              <circle cx="250" cy="270" r="120" fill="url(#crosshatch)" stroke="none" opacity="0.5"/>
+              <!-- shaft, axis toward reader -->
+              <circle cx="250" cy="270" r="24" fill="#f6efdd" stroke="#44321f" stroke-width="2.4"/>
+              <circle cx="250" cy="270" r="4.5" fill="#44321f"/>
+              <!-- flux arrows crossing the annular gap, like spokes -->
+              <g id="radial-arrows" stroke="#94472a" stroke-width="3" fill="none">
+                <line class="flux-arrow" x1="250" y1="148" x2="250" y2="118" marker-end="url(#arr-brick)" style="animation-delay:0s"/>
+                <line class="flux-arrow" x1="336" y1="184" x2="357" y2="163" marker-end="url(#arr-brick)" style="animation-delay:.2s"/>
+                <line class="flux-arrow" x1="372" y1="270" x2="402" y2="270" marker-end="url(#arr-brick)" style="animation-delay:.4s"/>
+                <line class="flux-arrow" x1="336" y1="356" x2="357" y2="377" marker-end="url(#arr-brick)" style="animation-delay:.6s"/>
+                <line class="flux-arrow" x1="250" y1="392" x2="250" y2="422" marker-end="url(#arr-brick)" style="animation-delay:.8s"/>
+                <line class="flux-arrow" x1="164" y1="356" x2="143" y2="377" marker-end="url(#arr-brick)" style="animation-delay:1s"/>
+                <line class="flux-arrow" x1="128" y1="270" x2="98" y2="270" marker-end="url(#arr-brick)" style="animation-delay:1.2s"/>
+                <line class="flux-arrow" x1="164" y1="184" x2="143" y2="163" marker-end="url(#arr-brick)" style="animation-delay:1.4s"/>
+              </g>
+              <path class="leader" d="M 250 246 L 250 296" fill="none" opacity="0"/>
+              <text class="lbl" x="250" y="318" text-anchor="middle">axle points at the reader</text>
+              <text class="lbl" x="250" y="500" text-anchor="middle">the rotor spins <tspan font-style="normal">inside</tspan> a cylinder; flux crosses the gap like spokes</text>
+            </g>
+            <!-- ── AXIAL, in side cutaway ── -->
+            <g>
+              <text class="lbl-sc" x="730" y="40" text-anchor="middle" font-size="16">THE FLAT WAY — AXIAL FLUX</text>
+              <!-- axle -->
+              <line x1="540" y1="270" x2="942" y2="270" stroke="#44321f" stroke-width="3" marker-end="url(#arr)"/>
+              <text class="lbl" x="918" y="296">axis</text>
+              <!-- left rotor disc -->
+              <rect x="592" y="110" width="28" height="320" rx="4" fill="#aeb7ad" stroke="#44321f" stroke-width="2.4"/>
+              <rect x="592" y="110" width="28" height="320" fill="url(#hatch-lite)" stroke="none"/>
+              <!-- stator -->
+              <rect x="688" y="120" width="44" height="300" rx="4" fill="#cfc3a4" stroke="#44321f" stroke-width="2.4"/>
+              <g fill="#b65c38" stroke="#44321f" stroke-width="1.3">
+                <circle cx="700" cy="148" r="6"/><circle cx="720" cy="148" r="6"/>
+                <circle cx="700" cy="172" r="6"/><circle cx="720" cy="172" r="6"/>
+                <circle cx="700" cy="392" r="6"/><circle cx="720" cy="392" r="6"/>
+                <circle cx="700" cy="368" r="6"/><circle cx="720" cy="368" r="6"/>
+              </g>
+              <!-- right rotor disc -->
+              <rect x="800" y="110" width="28" height="320" rx="4" fill="#aeb7ad" stroke="#44321f" stroke-width="2.4"/>
+              <rect x="800" y="110" width="28" height="320" fill="url(#hatch-lite)" stroke="none"/>
+              <!-- flux arrows, parallel to axis -->
+              <g stroke="#94472a" stroke-width="3" fill="none">
+                <line class="flux-arrow" x1="626" y1="170" x2="680" y2="170" marker-end="url(#arr-brick)" style="animation-delay:.1s"/>
+                <line class="flux-arrow" x1="626" y1="222" x2="680" y2="222" marker-end="url(#arr-brick)" style="animation-delay:.3s"/>
+                <line class="flux-arrow" x1="626" y1="318" x2="680" y2="318" marker-end="url(#arr-brick)" style="animation-delay:.5s"/>
+                <line class="flux-arrow" x1="626" y1="370" x2="680" y2="370" marker-end="url(#arr-brick)" style="animation-delay:.7s"/>
+                <line class="flux-arrow" x1="738" y1="170" x2="792" y2="170" marker-end="url(#arr-brick)" style="animation-delay:.2s"/>
+                <line class="flux-arrow" x1="738" y1="222" x2="792" y2="222" marker-end="url(#arr-brick)" style="animation-delay:.4s"/>
+                <line class="flux-arrow" x1="738" y1="318" x2="792" y2="318" marker-end="url(#arr-brick)" style="animation-delay:.6s"/>
+                <line class="flux-arrow" x1="738" y1="370" x2="792" y2="370" marker-end="url(#arr-brick)" style="animation-delay:.8s"/>
+              </g>
+              <!-- labels -->
+              <path class="leader" d="M 606 104 C 606 84 640 78 658 80"/>
+              <text class="lbl" x="664" y="84">rotor disc</text>
+              <path class="leader" d="M 710 114 C 710 96 690 64 672 60"/>
+              <text class="lbl" x="560" y="58">stator, wound in copper</text>
+              <path class="leader" d="M 814 104 C 814 84 848 78 866 80"/>
+              <text class="lbl" x="872" y="84">rotor disc</text>
+              <text class="lbl" x="730" y="500" text-anchor="middle">discs face to face; flux runs <tspan font-style="normal">with</tspan> the axle, across flat gaps</text>
+            </g>
+          </g>
+        </svg>
+        <figcaption><span class="figno">FIG. 2</span>The same magnetism, two geometries. Turn the gap ninety degrees and the cylinder becomes a pancake.</figcaption>
+      </figure>
+      <div class="prose">
+        <p class="dropcap">Nearly every motor the reader has ever met is a <em>radial-flux</em> machine: a rotor spinning inside a cylindrical stator, with magnetic flux crossing the gap sideways, pointing out from the axle like the spokes of a wheel.</p>
+        <p>The axial-flux motor commits one elegant heresy. It turns that gap ninety degrees. Rotor and stator become <strong>facing discs</strong>, and the flux crosses a flat gap running <em>parallel to the axle</em> — hence the name, and hence the pancake silhouette. The idea is as old as the motor itself; Faraday's first disc machines were axial. What kept the pancake waiting two centuries was the difficulty of making it strong, cool, and cheap — of which more in Plates IV through VI.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PLATE III — ANATOMY (interactive exploded view)
+     ════════════════════════════════════════════════════════════════════════ -->
+<section class="plate" id="plate-3">
+  <div class="plate-inner">
+    <header class="plate-head">
+      <div class="plate-no">PLATE III</div>
+      <h2>Anatomy: Two Rotors, One Stator, No Yoke</h2>
+      <p class="dek">The machine submits to disassembly. Pull the brass handle below and it comes apart in an orderly fashion.</p>
+    </header>
+    <div class="plate-body">
+      <figure class="fig">
+        <svg id="fig-exploded" viewBox="0 0 1100 560" role="img" aria-label="Exploded side view of an axial-flux motor: a magnet-studded rotor disc, a copper-wound stator ring, a second rotor disc, and a shaft running through all three."></svg>
+        <figcaption><span class="figno">FIG. 3</span>The sandwich, opened. Every magnet on one disc faces a partner on the other, so flux passes straight through the stator — no heavy iron yoke is needed to carry it home.</figcaption>
+      </figure>
+      <div class="instrument">
+        <div class="inst-label"><span>DISASSEMBLY HANDLE — PULL APART</span><span class="inst-value" id="ro-explode">0%</span></div>
+        <input type="range" id="explode-slider" min="0" max="1" step="0.01" value="0" aria-label="Pull the motor apart">
+      </div>
+      <ol class="parts-list" aria-label="Keyed parts">
+        <li><span class="key">1</span>rotor disc — steel, spins with the shaft</li>
+        <li><span class="key">2</span>permanent magnets — N &amp; S alternating</li>
+        <li><span class="key">3</span>stator segments — iron teeth, held still</li>
+        <li><span class="key">4</span>copper windings — one coil per tooth</li>
+        <li><span class="key">5</span>air gap — flat, and kept jealously thin</li>
+        <li><span class="key">6</span>shaft &amp; bearings</li>
+      </ol>
+      <div class="prose" style="margin-top:18px">
+        <p>The high-performance arrangement sandwiches a ring of copper-wound iron segments between <em>two</em> magnet-studded rotor discs. Because each magnet faces its opposite across the stator, the flux travels a short, straight road from one disc to the other. A conventional motor must provide a thick iron <em>yoke</em> — a ring road — to return the flux; the sandwich simply doesn't need one. <strong>Less iron, less weight, fewer losses.</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PLATE IV — OPERATION (animated)
+     ════════════════════════════════════════════════════════════════════════ -->
+<section class="plate" id="plate-4">
+  <div class="plate-inner">
+    <header class="plate-head">
+      <div class="plate-no">PLATE IV</div>
+      <h2>Operation: A Tug-of-War Across the Gap</h2>
+      <p class="dek">Looking straight down the axle while the machine runs. A small mammoth on a dynamo provides the electricity, as is traditional.</p>
+    </header>
+    <div class="plate-body">
+      <figure class="fig">
+        <svg id="fig-face" viewBox="0 0 1100 640" role="img" aria-label="Animated face-on view of the motor: an outer ring of twelve copper-wound stator teeth energizes in sequence, dragging an inner ring of ten magnets around. A small mammoth cranks a dynamo in the corner."></svg>
+        <figcaption><span class="figno">FIG. 4</span>The teeth take turns becoming electromagnets — phase A, then B, then C — each pull handing the rotor onward to the next. No part of the machine touches any other part across the gap.</figcaption>
+      </figure>
+      <div class="instrument">
+        <div class="inst-label"><span>DYNAMO GOVERNOR — SPEED</span><span class="inst-value" id="ro-speed">1.0×</span></div>
+        <input type="range" id="speed-slider" min="0" max="3" step="0.1" value="1" aria-label="Rotation speed">
+        <button class="lever" id="run-lever" aria-pressed="true" style="margin-top:10px">
+          <span class="side off">HALT</span>
+          <span class="blade" aria-hidden="true"></span>
+          <span class="side on">RUN</span>
+        </button>
+      </div>
+      <div class="prose" style="margin-top:18px">
+        <p class="dropcap">Energize the windings in sequence and each iron tooth becomes, briefly, an electromagnet — pulling the approaching rotor magnet and shoving the departing one. The rotor is dragged around in a perpetual, beautifully-timed tug-of-war across a gap of a millimetre or so.</p>
+        <p>The flux path here is short and <em>straight</em> — so straight that grain-oriented electrical steel, which conducts flux best in one direction (and which ordinary motors cannot exploit), serves happily in the teeth. What finally made the pancake practical at great power was the arrival of strong rare-earth magnets and fast transistor commutation — the electronic successor to our mammoth's crank.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PLATE V — THE LAW OF THE CUBE (interactive, by popular request)
+     ════════════════════════════════════════════════════════════════════════ -->
+<section class="plate" id="plate-5">
+  <div class="plate-inner">
+    <header class="plate-head">
+      <div class="plate-no">PLATE V</div>
+      <h2>The Law of the Cube, or Why It Wins</h2>
+      <p class="dek">The reader is invited to widen the disc personally, and to observe the consequences in mammoth-pulls.</p>
+    </header>
+    <div class="plate-body cols">
+      <figure class="fig">
+        <svg id="fig-graph" viewBox="0 0 560 430" role="img" aria-label="Graph of torque against diameter: the axial machine's torque grows with the cube of diameter, the radial machine's with the square."></svg>
+        <figcaption><span class="figno">FIG. 5b</span>Two scaling laws leave the gate together and part company at once.</figcaption>
+      </figure>
+      <figure class="fig">
+        <svg id="fig-disc" viewBox="0 0 460 360" role="img" aria-label="A motor disc that grows as the diameter slider is moved."></svg>
+        <figcaption id="disc-caption"><span class="figno">FIG. 5a</span>The disc, at diameter ×1.0</figcaption>
+      </figure>
+    </div>
+    <div class="instrument">
+      <div class="inst-label"><span>DIAMETER OF THE DISC</span><span class="inst-value" id="ro-d">×1.0</span></div>
+      <input type="range" id="dia-slider" min="1" max="2" step="0.01" value="1" aria-label="Disc diameter multiplier">
+      <table class="readout-table">
+        <tr><td>torque of the axial machine <i>(grows as d³)</i></td><td id="ro-axial">×1.0</td></tr>
+        <tr><td>torque of a radial machine <i>(grows as d²)</i></td><td id="ro-radial">×1.0</td></tr>
+        <tr><td>the pancake's advantage</td><td id="ro-adv">×1.0</td></tr>
+      </table>
+      <div class="mammoth-gauge">
+        <div class="gauge-label">THE SAME TORQUE, EXPRESSED IN MAMMOTH-PULLS AT THE RIM</div>
+        <div class="mammoth-row" id="mammoth-row" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="prose" style="margin-top:18px">
+      <p>Recall Plate I: turning force is push × radius. In an axial machine the working surface — magnets, copper, all of it — lives out at the rim where radius is generous. Widen the disc and you gain <em>twice</em>: more working surface, and a longer arm for every part of it. The arithmetic compounds to <strong>torque rising with the cube of diameter</strong>, where the cylinder of Plate II must settle for the square. A wider disc also presents more face to the cooling air, which is a second, quieter victory.</p>
+    </div>
+    <div class="footnote">Honesty compels a note: the cube law holds for scaling diameter at fixed electromagnetic loading, and real machines spend some of the dividend on mass, stiffness and cost. The YASA 750R extracts 800 N·m from a package just 98 mm long — the cube law, cashed in. This plate exists because a reader of the <a href="https://news.ycombinator.com/item?id=48475428">original explainer</a> asked for a slider on exactly this sentence.</div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PLATE VI — ON THE SKEWING OF TEETH (the HN correction, made canon)
+     ════════════════════════════════════════════════════════════════════════ -->
+<section class="plate" id="plate-6">
+  <div class="plate-inner">
+    <header class="plate-head">
+      <div class="plate-no">PLATE VI</div>
+      <h2>On the Skewing of Teeth</h2>
+      <p class="dek">Wherein a subtlety omitted from lesser accounts is given its due: why the finest pancakes lean their iron.</p>
+    </header>
+    <div class="plate-body">
+      <figure class="fig">
+        <svg id="fig-skew" viewBox="0 0 1100 480" role="img" aria-label="The motor's ring unrolled flat: a row of magnets slides over a row of stator teeth. With straight teeth a torque needle judders; with skewed teeth it runs smooth."></svg>
+        <figcaption><span class="figno">FIG. 6</span>The ring, unrolled flat and set in motion. Throw the lever and watch the needle.</figcaption>
+      </figure>
+      <div class="instrument">
+        <div class="inst-label"><span>THE GEOMETRY OF THE IRON</span><span class="inst-value" id="ro-skew">STRAIGHT</span></div>
+        <button class="lever" id="skew-lever" aria-pressed="false">
+          <span class="side off">STRAIGHT TEETH</span>
+          <span class="blade" aria-hidden="true"></span>
+          <span class="side on">SKEWED TEETH</span>
+        </button>
+      </div>
+      <div class="prose" style="margin-top:18px">
+        <p class="dropcap">A magnet that meets a straight tooth meets it <em>all at once</em> — a little magnetic doorstep. Crossing a whole ring of doorsteps in lockstep, the rotor thumps: engineers call it <strong>cogging</strong>, and passengers call it vibration.</p>
+        <p>The remedy is to lean the iron. Skew the teeth (or the magnets, or the windings wound upon them) so that each edge arrives <em>gradually</em> — the doorstep becomes a ramp, each magnetic hand-off overlapping the next, and the torque flows smooth as the keeper's best butter. The angled cores and angled copper of a fine axial machine are not decoration; they are the difference between a motor that hums and one that knocks.</p>
+      </div>
+      <div class="margin-note">the keeper notes: a step met all at once is a doorstep; met gradually, a ramp.</div>
+      <div class="footnote">This plate exists because a Hacker News commenter (<a href="https://news.ycombinator.com/item?id=48475428">elictronic</a>) rightly observed that the original drawing showed plain perpendicular cores and so missed what makes these motors interesting. Consider it canon now.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PLATE VII — OF STACKING PANCAKES
+     ════════════════════════════════════════════════════════════════════════ -->
+<section class="plate" id="plate-7">
+  <div class="plate-inner">
+    <header class="plate-head">
+      <div class="plate-no">PLATE VII</div>
+      <h2>Of Stacking Pancakes</h2>
+      <p class="dek">Need more power? The kitchen analogy is exact: add another pancake to the stack.</p>
+    </header>
+    <div class="plate-body">
+      <figure class="fig">
+        <svg id="fig-stack" viewBox="0 0 1100 420" role="img" aria-label="One to four motor modules stacked along a single shaft, with a matching team of mammoths harnessed in file below."></svg>
+        <figcaption id="stack-caption"><span class="figno">FIG. 7</span>One module on the shaft.</figcaption>
+      </figure>
+      <div class="instrument">
+        <div class="inst-label"><span>PANCAKES ON THE SHAFT</span><span class="inst-value" id="ro-stack">1</span></div>
+        <input type="range" id="stack-slider" min="1" max="4" step="1" value="1" aria-label="Number of stacked modules">
+        <div class="stats">
+          <div><b id="ro-stack-power">1×</b><span>POWER</span></div>
+          <div><b id="ro-stack-len">98 mm</b><span>AXIAL LENGTH (YASA-750-SIZED MODULES)</span></div>
+          <div><b id="ro-stack-shafts">1</b><span>SHAFTS REQUIRED, REGARDLESS</span></div>
+        </div>
+      </div>
+      <div class="prose" style="margin-top:18px">
+        <p>Because each motor is a thin disc, modules <strong>stack along one shaft</strong> like records on a spindle: twice the motor, twice the power, scarcely any longer. Some designs go further and stack rotors and stators inside a single housing. The mammoth-keeper achieved the same result by harnessing beasts in file, though the gearing was less convenient and the feed bill considerably worse.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     PLATE VIII — IN THE WILD
+     ════════════════════════════════════════════════════════════════════════ -->
+<section class="plate" id="plate-8">
+  <div class="plate-inner">
+    <header class="plate-head">
+      <div class="plate-no">PLATE VIII</div>
+      <h2>In the Wild</h2>
+      <p class="dek">From supercars to the record books — and, in time, to the wheels themselves.</p>
+    </header>
+    <div class="plate-body cols flip">
+      <div class="prose">
+        <p class="dropcap">Axial-flux machines now power the hybrid systems of the Ferrari SF90 and 296 GTB, the Lamborghini Revuelto, and the McLaren Artura; three of them fly the Rolls-Royce ACCEL, the fastest electric aircraft yet built. Being flat and light, the pancake is also the first motor that can plausibly live <em>inside a wheel</em> — doing away with axles, differentials, and most of the drivetrain besides.</p>
+        <p>The keeper, shown here testing an early in-wheel arrangement, reports that the future arrives whether one is dressed for it or not.</p>
+        <div class="stats">
+          <div><b>42 kW/kg</b><span>YASA 2025 PROTOTYPE — 550 kW FROM 13.1 kg</span></div>
+          <div><b>16 kW/kg</b><span>STATE-OF-THE-ART RADIAL EV MOTOR</span></div>
+          <div><b>×2.6</b><span>THE PANCAKE'S ADVANTAGE</span></div>
+        </div>
+      </div>
+      <figure class="fig">
+        <svg id="fig-wild" viewBox="0 0 560 480" role="img" aria-label="A woolly mammoth rolling along on skates whose wheels are small axial-flux hub motors.">
+          <g class="wob" filter="url(#wobble)">
+            <!-- road -->
+            <path d="M 20 432 q 260 10 520 0" fill="none" stroke="#44321f" stroke-width="2.2"/>
+            <path d="M 60 452 q 200 8 440 -2" fill="none" stroke="#93805f" stroke-width="1.4" opacity="0.6"/>
+            <!-- motion lines -->
+            <g stroke="#6e5a40" stroke-width="2" opacity="0.7">
+              <line x1="430" y1="180" x2="520" y2="178"/>
+              <line x1="450" y1="240" x2="545" y2="240"/>
+              <line x1="435" y1="300" x2="525" y2="303"/>
+            </g>
+            <!-- the beast, slightly larger than life -->
+            <use href="#mammoth" transform="translate(95,95) scale(1.45)"/>
+            <!-- skate boards under the feet -->
+            <g fill="#8a6f43" stroke="#44321f" stroke-width="2">
+              <rect x="150" y="345" width="150" height="13" rx="6"/>
+              <rect x="255" y="345" width="148" height="13" rx="6"/>
+            </g>
+            <!-- hub-motor wheels: each a tiny axial pancake -->
+            <g id="hub-wheels"></g>
+            <path class="leader" d="M 205 410 C 180 446 140 452 108 446"/>
+            <text class="lbl" x="30" y="468">in-wheel motors (experimental)</text>
+          </g>
+        </svg>
+        <figcaption><span class="figno">FIG. 8</span>The in-wheel motor permits the electrification of even the most irregular chassis.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     COLOPHON
+     ════════════════════════════════════════════════════════════════════════ -->
+<footer class="colophon">
+  <div class="mammoth-bow"><svg viewBox="0 0 230 175"><use href="#mammoth"/></svg></div>
+  <p>
+    A re-imagining of <a href="https://github.com/mohsen1/axial-flux-motor-explainer">mohsen1's axial-flux motor explainer</a>
+    in the visual tradition of David Macaulay's <em>The Way Things Work</em> — every drawing here is original, in tribute, not reproduction.<br>
+    Interactive diameter &amp; skew plates added by request of the readers of
+    <a href="https://news.ycombinator.com/item?id=48475428">the Hacker News thread</a>.<br>
+    Facts checked against <a href="https://en.wikipedia.org/wiki/Axial_flux_motor">Wikipedia: Axial flux motor</a>.
+    Set in Alegreya &amp; Caveat. Drawn in hand-written SVG.
+    <strong>No build step; the source is honest —</strong> <a href="https://github.com/banagale/the-way-the-motor-works">read it on GitHub</a>.<br>
+    No mammoths were electrified in the making of this page.
+  </p>
+</footer>
+
+<script src="js/figures.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
